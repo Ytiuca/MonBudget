@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Application de gestion de finances personnelles : revenus, dépenses du quotidien, abonnements récurrents, exceptions mensuelles, graphiques et historique complet." />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>MonBudget — Gestion Revenus &amp; Dépenses</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barre latérale de navigation -->
+    <aside class="sidebar" aria-label="Navigation principale">
+      <div class="brand-box">
+        <img src="./assets/favicon.svg" alt="" class="brand-logo" />
+        <div>
+          <div class="brand-title">MonBudget</div>
+          <div class="brand-sub">Revenus, Dépenses &amp; Suivi</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebarNav">
+        <button type="button" class="nav-btn is-active" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Tableau de bord</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="calendar">
+          <span class="nav-icon">📅</span>
+          <span>Calendrier</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="history">
+          <span class="nav-icon">📜</span>
+          <span>Historique complet</span>
+          <span class="nav-badge" id="badgeHistoryCount">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="recurring">
+          <span class="nav-icon">↻</span>
+          <span>Récurrences &amp; Fixe</span>
+          <span class="nav-badge" id="badgeRecurringCount">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Catégories &amp; Données</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-quick-actions">
+          <button type="button" class="btn btn-expense btn-sm" id="btnSideAddExpense">+ Dépense</button>
+          <button type="button" class="btn btn-income btn-sm" id="btnSideAddIncome">+ Revenu</button>
+        </div>
+        <button type="button" class="theme-toggle-btn" id="btnThemeToggle" aria-label="Basculer le thème clair ou sombre">
+          <span id="themeToggleLabel">🌙 Mode sombre</span>
+          <span>⇄</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Zone principale -->
+    <div class="main-area">
+      <!-- Bannière de démonstration (affichée uniquement tant que le jeu de démo est actif) -->
+      <div class="demo-banner" id="demoBanner" hidden>
+        <div>
+          <strong>✨ Exemple interactif chargé :</strong>
+          inclut un salaire récurrent de <strong>1 000 €</strong> modifié exceptionnellement à <strong>1 200 €</strong> ce mois-ci, des abonnements et des dépenses quotidiennes.
+        </div>
+        <div class="demo-banner-actions">
+          <button type="button" class="btn-demo-light" id="btnClearDemo">Partir de zéro (effacer l’exemple)</button>
+          <button type="button" class="btn-demo-light" id="btnKeepDemo">Masquer ce bandeau</button>
+        </div>
+      </div>
+
+      <!-- Barre supérieure de contrôle temporel et d'ajout rapide -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="segmented" id="granularitySeg" role="tablist" aria-label="Mode de visualisation temporelle">
+            <button type="button" class="seg-btn" data-gran="day">Jour</button>
+            <button type="button" class="seg-btn" data-gran="week">Semaine</button>
+            <button type="button" class="seg-btn is-active" data-gran="month">Mois</button>
+            <button type="button" class="seg-btn" data-gran="year">Année</button>
+            <button type="button" class="seg-btn" data-gran="all">Tout</button>
+          </div>
+
+          <div class="period-nav" id="periodNavGroup">
+            <button type="button" class="icon-btn" id="btnPrevPeriod" title="Période précédente" aria-label="Période précédente">‹</button>
+            <div class="period-label-wrap">
+              <button type="button" class="period-label-btn" id="btnPeriodLabel" title="Choisir une date précise">
+                Chargement…
+              </button>
+              <input type="date" id="quickDateInput" class="hidden-date-picker" aria-label="Aller à une date" />
+            </div>
+            <button type="button" class="icon-btn" id="btnNextPeriod" title="Période suivante" aria-label="Période suivante">›</button>
+            <button type="button" class="btn btn-sm" id="btnToday">Aujourd’hui</button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="btn btn-expense" id="btnTopAddExpense">
+            <span>−</span>
+            <span>Ajouter une dépense</span>
+          </button>
+          <button type="button" class="btn btn-income" id="btnTopAddIncome">
+            <span>+</span>
+            <span>Ajouter un revenu</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Conteneur dynamique de la vue courante -->
+      <main class="content-container" id="mainViewContainer" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <!-- Modale universelle -->
+  <div class="modal-backdrop" id="modalOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <!-- Entrée fichier cachée pour import de sauvegarde JSON -->
+  <input type="file" id="jsonImportInput" accept=".json,application/json" hidden />
+
+  <!-- Pile de notifications Toast -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "MonBudget — Gestion Revenus & Dépenses",
+  "short_name": "MonBudget",
+  "description": "Application web de suivi des revenus, dépenses quotidiennes, abonnements récurrents et historique financier.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "lang": "fr-FR",
+  "icons": [
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
